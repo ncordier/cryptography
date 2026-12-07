@@ -57,5 +57,5 @@ personnes qui sauraient programmer dans un autre langage.
 ## Auteur original
 
 Tous les programmes du projet original ont été écrits en Visual Basic 6 par
-**Mathias Ke.** (2004), avec des corrections de Nicolas Co. Ce portage
+**Mathias Kende** (2004), avec des corrections de Nicolas Cordier. Ce portage
 Python conserve la même structure pédagogique et les mêmes algorithmes.
