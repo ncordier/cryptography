@@ -9,21 +9,21 @@
 ## Installation
 
 ```bash
-cd python
-pip install -e .
+pip install -e .          # bibliothèque + commande `cryptage`
+pip install -e ".[dev]"   # + pytest, flake8, mypy (développement)
 ```
 
-Nécessite Python 3.10 ou supérieur. Aucune dépendance externe
+Nécessite Python 3.15 ou supérieur. Aucune dépendance externe
 (la stéganographie lit/écrit les BMP directement, sans Pillow).
 
 ## Lancement
 
 ```bash
 cryptage --help                  # liste des commandes
-python -m pytest tests/ -v       # 66 tests
+python -m pytest tests/ -v       # 89 tests
 ```
 
-## Les 8 démonstrations
+## Les démonstrations
 
 | # | Commande CLI | Module | Concept | Doc |
 |---|-------------|--------|---------|-----|
@@ -35,6 +35,7 @@ python -m pytest tests/ -v       # 66 tests
 | 6 | `cryptage rsa-gen` / `rsa-crypter` / `rsa-decrypter` | `rsa` | RSA (clef publique) | [docs/6-rsa.md](docs/6-rsa.md) |
 | 7 | `cryptage grands-nombres` | `grands_nombres` | Arithmétique multiprécision (natif Python) | [docs/7-grands-nombres.md](docs/7-grands-nombres.md) |
 | 8 | `cryptage stegano-cacher` / `stegano-extraire` | `steganographie` | Stéganographie LSB dans BMP | [docs/8-steganographie.md](docs/8-steganographie.md) |
+| 9 | `cryptage casser-code-mot` / `casser-pseudo` / `casser-rsa` | `attaques` | Attaques : casser les chiffrements (ajout du portage) | [docs/9-attaques.md](docs/9-attaques.md) |
 
 ## Exemples
 
@@ -55,8 +56,11 @@ cryptage rsa-gen --min 1000 --max 9999
 cryptage rsa-crypter "ABC" --e <E> --n <N>
 cryptage rsa-decrypter "…" --d <D> --n <N>
 
-cryptage stegano-cacher colline_verdoyante.bmp "message caché" -o sortie.bmp
+cryptage stegano-cacher examples/colline_verdoyante.bmp "message caché" -o sortie.bmp
 cryptage stegano-extraire sortie.bmp
+
+cryptage casser-rsa "5175199+7458805+1760677+" --e 90388981 --n 9776201
+# → clef privée retrouvée D = 6036445, message clair : 'ABC'
 ```
 
 ## Commentaires sur l'original et le portage
@@ -102,8 +106,14 @@ cryptage stegano-extraire sortie.bmp
   la pédagogie (noms de fonctions explicites).
 - **Stéganographie from scratch** : comme le code original n'était pas
   distribué, j'ai implémenté selon la spec de 15.txt (2 bits/octet, LSB, BMP
-  24 bits non compressé). Le format est documenté dans le module. Testé et
-  validé sur les vraies images du projet (`ballon.bmp`, `colline_verdoyante.bmp`).
+  24 bits non compressé). Le format est documenté dans le module. Une image
+  d'exemple est fournie pour essayer la CLI : `examples/colline_verdoyante.bmp`
+  (BMP 24 bits généré pour le portage).
+- **Attaques (module 9, ajout du portage)** : `attaques.py` montre comment
+  casser les trois chiffrements sans la clef — la clef du code par mot fuite
+  dans le message, l'espace des graines du pseudo-aléatoire (2^24) se balaie
+  par force brute, et un N RSA < 10^10 se factorise à l'aveugle. Voir
+  [docs/9-attaques.md](docs/9-attaques.md).
 - **CLI au lieu de GUI** : `Cryptage.exe` était une application Windows avec
   formulaires. Le portage utilise `argparse` — plus léger, scriptable, et
   testable en CI. Les 66 tests pytest remplacent les tests manuels.
@@ -136,7 +146,7 @@ cryptography/
 ├── pyproject.toml
 ├── README.md          ← ce fichier (équivalent README.txt)
 ├── HELP.md            ← guide de lecture (équivalent HELP.txt)
-├── docs/              ← descriptions des 8 programmes (équivalents 1.txt…15.txt)
+├── docs/              ← descriptions des programmes (équivalents 1.txt…15.txt)
 │   ├── 1-factorisation.md
 │   ├── 2-code-mot.md
 │   ├── 3-inversion-bits.md
@@ -144,7 +154,10 @@ cryptography/
 │   ├── 5-eratosthene.md
 │   ├── 6-rsa.md
 │   ├── 7-grands-nombres.md
-│   └── 8-steganographie.md
+│   ├── 8-steganographie.md
+│   └── 9-attaques.md  ← attaques (ajout du portage)
+├── examples/
+│   └── colline_verdoyante.bmp  ← image 24 bits pour la démo stéganographie
 ├── src/cryptage/
 │   ├── __init__.py
 │   ├── factorisation.py
@@ -155,8 +168,9 @@ cryptography/
 │   ├── rsa.py
 │   ├── grands_nombres.py
 │   ├── steganographie.py
+│   ├── attaques.py
 │   └── cli.py
-└── tests/             ← 66 tests (pytest)
+└── tests/             ← 89 tests (pytest)
 ```
 
 <!-- Definitions for badges -->

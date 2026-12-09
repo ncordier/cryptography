@@ -11,6 +11,9 @@ personnes qui sauraient programmer dans un autre langage.
 - Chaque démonstration est un **module** dans `src/cryptage/` :
   `factorisation.py`, `code_mot.py`, `inversion_bits.py`, `pseudo_aleatoire.py`,
   `eratosthene.py`, `rsa.py`, `grands_nombres.py`, `steganographie.py`.
+- `attaques.py` est un ajout du portage (pas de source VB6) : il regroupe
+  les attaques qui cassent les chiffrements sans la clef (voir
+  `docs/9-attaques.md`).
 - Chaque module expose des fonctions publiques nommées comme dans le VB6
   original : `coder`/`decoder` (ou `crypter`/`decrypter`), etc.
 - Les fonctions privées ou internes sont préfixées par `_` (ex: `_est_premier`,
@@ -51,6 +54,7 @@ personnes qui sauraient programmer dans un autre langage.
 | `10.rtf` | `rsa.py` | `docs/6-rsa.md` |
 | `12.rtf` | `grands_nombres.py` | `docs/7-grands-nombres.md` |
 | `14.rtf` / `15.txt` | `steganographie.py` | `docs/8-steganographie.md` |
+| — (ajout du portage) | `attaques.py` | `docs/9-attaques.md` |
 | `README.txt` | `README.md` | — |
 | `HELP.txt` | ce fichier | — |
 

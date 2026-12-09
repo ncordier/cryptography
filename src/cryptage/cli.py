@@ -14,6 +14,9 @@ Usage :
     cryptage stegano-cacher <image.bmp> <message> -o <sortie.bmp>
     cryptage stegano-extraire <image.bmp>
     cryptage grands-nombres
+    cryptage casser-code-mot <texte>
+    cryptage casser-pseudo <texte> --clair-connu <prefix> [--max-seed N]
+    cryptage casser-rsa <texte> --e <e> --n <n>
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import argparse
 import sys
 
 from . import (
+    attaques,
     code_mot,
     eratosthene,
     factorisation,
@@ -133,6 +137,32 @@ def cmd_grands_nombres(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_casser_code_mot(args: argparse.Namespace) -> int:
+    clair = attaques.casser_code_mot(args.texte)
+    print(f"Cassé (sans clef) : {clair}")
+    return 0
+
+
+def cmd_casser_pseudo(args: argparse.Namespace) -> int:
+    resultat = attaques.casser_pseudo_aleatoire(
+        args.texte, args.clair_connu, max_seed=args.max_seed
+    )
+    if resultat is None:
+        print(f"Aucune graine trouvée dans [1, {args.max_seed}] avec ce clair connu.")
+        return 1
+    seed, clair = resultat
+    print(f"Graine retrouvée par force brute : {seed}")
+    print(f"Message clair : {clair!r}")
+    return 0
+
+
+def cmd_casser_rsa(args: argparse.Namespace) -> int:
+    d, clair = attaques.casser_rsa(args.texte, int(args.e), int(args.n))
+    print(f"N factorisé → clef privée retrouvée : D = {d}")
+    print(f"Message clair : {clair!r}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cryptage",
@@ -200,6 +230,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("grands-nombres", help="Démo arithmétique grands nombres (1000 chiffres)")
     p.set_defaults(func=cmd_grands_nombres)
+
+    p = sub.add_parser("casser-code-mot", help="Casser un code par mot sans clef")
+    p.add_argument("texte")
+    p.set_defaults(func=cmd_casser_code_mot)
+
+    p = sub.add_parser("casser-pseudo", help="Casser le chiffrement pseudo-aléatoire par force brute")
+    p.add_argument("texte", help="Texte chiffré")
+    p.add_argument("--clair-connu", required=True, help="Début de message attendu (texte clair connu)")
+    p.add_argument("--max-seed", type=int, default=attaques.GRAINE_MAX,
+                   help="Borne sup de la recherche de graine (défaut: 16777214)")
+    p.set_defaults(func=cmd_casser_pseudo)
+
+    p = sub.add_parser("casser-rsa", help="Casser un RSA à petit module depuis la clef publique")
+    p.add_argument("texte", help="Texte chiffré (nombres séparés par '+')")
+    p.add_argument("--e", required=True, help="Exposant public E")
+    p.add_argument("--n", required=True, help="Module N")
+    p.set_defaults(func=cmd_casser_rsa)
 
     return parser
 

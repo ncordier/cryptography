@@ -14,6 +14,7 @@ Chaque octet est découpé en 4 groupes de 2 bits, stockés dans les
 from __future__ import annotations
 
 import struct
+from collections.abc import Iterator
 
 BITS_PAR_OCTET_PIXEL = 2  # 2 LSB utilisés par octet de pixel
 GROUPES_PAR_OCTET = 4     # 8 bits / 2 = 4 groupes de 2 bits
@@ -45,7 +46,7 @@ def _lire_bmp(chemin: str) -> tuple[bytearray, int, int, int, int]:
 
 def _iterer_positions_pixels(
     offset: int, largeur: int, hauteur: int, stride: int
-) -> "object":
+) -> Iterator[int]:
     """Itère sur les positions d'octets de pixels (B, G, R) dans l'ordre BMP."""
     h_abs = abs(hauteur)
     for row in range(h_abs):

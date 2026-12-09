@@ -9,9 +9,11 @@ Modules :
     rsa                — RSA : génération de clefs et chiffrement (10.rtf)
     grands_nombres     — arithmétique multiprécision (natif en Python) (12.rtf)
     steganographie     — stéganographie LSB dans BMP (14.rtf / 15.txt)
+    attaques           — attaques contre les chiffrements (ajout du portage)
 """
 
 from . import (
+    attaques,
     code_mot,
     eratosthene,
     factorisation,
@@ -29,6 +31,7 @@ __all__ = [
     "eratosthene",
     "rsa",
     "steganographie",
+    "attaques",
 ]
 
 __version__ = "1.0.0"

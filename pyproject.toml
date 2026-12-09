@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,11 +7,14 @@ name = "cryptage"
 version = "1.0.0"
 description = "Portage Python moderne du TPE Cryptage (Visual Basic 6, 2004)"
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
+requires-python = ">=3.15"
+license = "MIT"
 authors = [
     { name = "Mistral Large 4" },
 ]
+
+[project.optional-dependencies]
+dev = ["pytest", "flake8", "mypy"]
 
 [project.scripts]
 cryptage = "cryptage.cli:main"
@@ -21,3 +24,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+files = ["src"]
