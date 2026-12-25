@@ -63,6 +63,8 @@ def _euler(e: int, phi: int) -> int:
     Algorithme identique à Euler (10.rtf) : itérations de l'algorithme
     d'Euclide jusqu'à v3 = 0, puis ajustement positif.
     """
+    if e <= 0 or phi <= 0 or math.gcd(e, phi) != 1:
+        raise ValueError("E doit être copremier avec phi.")
     u1, u2, u3 = 1, 0, phi
     v1, v2, v3 = 0, 1, e
     while v3 != 0:
@@ -82,6 +84,8 @@ def _choisir_e(phi: int, rng: random.Random,
     [10^7, 10^8] et acceptait si nE était premier et ne divisait pas phi
     (vérifié via nPHI Mod nE <> 0, sachant que x Mod nE = x quand x < nE).
     """
+    if borne_inf < 2 or borne_sup < borne_inf:
+        raise ValueError("Les bornes de E sont invalides.")
     while True:
         e = rng.randint(borne_inf, borne_sup)
         if _est_premier(e) and math.gcd(e, phi) == 1:
@@ -116,6 +120,10 @@ def generer_cles(
     borne_inf_pq=3170, borne_sup_pq=9999, taille_min_d=0 pour le
     comportement historique exact.
     """
+    if borne_inf_pq < 2 or borne_sup_pq < borne_inf_pq:
+        raise ValueError("Les bornes de P et Q sont invalides.")
+    if taille_min_d < 0:
+        raise ValueError("La borne minimale de D doit être positive ou nulle.")
     r = rng or random.Random()
     while True:
         while True:
@@ -137,6 +145,14 @@ def crypter(texte: str, e: int, n: int) -> str:
     Chaque octet est élevé à la puissance E modulo N. Les résultats
     sont séparés par '+' et la chaîne se termine par '+'.
     """
+    if n <= 1:
+        raise ValueError("Le module N doit être supérieur à 1.")
+    if e <= 0:
+        raise ValueError("L'exposant E doit être strictement positif.")
+    if any(ord(ch) >= n for ch in texte):
+        raise ValueError(
+            "Chaque caractère doit avoir un code de caractère inférieur à N."
+        )
     if not texte:
         return ""
     return "+".join(str(_mult_mod(ord(ch), e, n)) for ch in texte) + "+"
@@ -147,5 +163,18 @@ def decrypter(texte_chiffre: str, d: int, n: int) -> str:
 
     Le texte chiffré est une suite de nombres séparés par '+'.
     """
+    if n <= 1:
+        raise ValueError("Le module N doit être supérieur à 1.")
+    if d <= 0:
+        raise ValueError("L'exposant D doit être strictement positif.")
     tokens = [t for t in texte_chiffre.split("+") if t.strip()]
-    return "".join(chr(_mult_mod(int(t), d, n)) for t in tokens)
+    valeurs = []
+    for token in tokens:
+        valeur = int(token)
+        if not 0 <= valeur < n:
+            raise ValueError("Chaque valeur chiffrée doit être comprise entre 0 et N - 1.")
+        valeurs.append(_mult_mod(valeur, d, n))
+    try:
+        return "".join(chr(valeur) for valeur in valeurs)
+    except ValueError as exc:
+        raise ValueError("Une valeur déchiffrée n'est pas un caractère Unicode valide.") from exc

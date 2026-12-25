@@ -14,7 +14,8 @@ la mise en forme du message.
 ## Module Python
 
 `cryptage.inversion_bits` — fonction `coder(texte)` (le décodage est identique,
-`NOT` étant involutif).
+`NOT` étant involutif). Le texte doit contenir uniquement des caractères
+Latin-1 (code Unicode ≤ 255) ; les autres caractères sont refusés explicitement.
 
 ## Utilisation
 

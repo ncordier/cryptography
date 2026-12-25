@@ -20,6 +20,10 @@ On remarque qu'un tel codage perd toute la mise en forme du message.
 
 `cryptage.code_mot` — fonctions `coder(texte)` et `decoder(texte)`.
 
+Les mots sont limités à 24 caractères : au-delà, la position du leurre ne peut
+plus être représentée par une lettre `A`–`Z`. Une `ValueError` est levée plutôt
+que de produire un message corrompu.
+
 ## Utilisation
 
 ```bash

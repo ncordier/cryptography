@@ -49,6 +49,8 @@ def casser_pseudo_aleatoire(
     """
     if not texte_chiffre or not clair_connu:
         return None
+    if len(clair_connu) > len(texte_chiffre):
+        return None
     cible = [ord(c) for c in clair_connu]
     c0 = ord(texte_chiffre[0])
     for seed in range(1, max_seed + 1):

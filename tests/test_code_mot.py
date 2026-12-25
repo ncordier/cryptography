@@ -59,3 +59,7 @@ class TestCoderDecoder:
         rng = random.Random(5)
         code = code_mot.coder("Voilà un été très chaud", rng=rng)
         assert code_mot.decoder(code) == "VOILA UN ETE TRES CHAUD"
+
+    def test_mot_trop_long_est_refuse(self):
+        with pytest.raises(ValueError, match="24"):
+            code_mot.coder("A" * 25, rng=random.Random(30))

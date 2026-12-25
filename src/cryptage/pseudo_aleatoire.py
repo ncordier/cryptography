@@ -28,12 +28,21 @@ def make_clef(clef: str) -> int:
     return int.from_bytes(h[:4], "big") % 16777214 + 1
 
 
+def _valider_texte(texte: str) -> None:
+    if any(ord(ch) > 0xFF for ch in texte):
+        raise ValueError(
+            "Le texte doit contenir uniquement des caractères Latin-1 "
+            "(code de caractère <= 255)."
+        )
+
+
 def coder(message: str, clef: str | int) -> str:
     """Chiffre le message avec la clef (fonction Code de 6.rtf).
 
     Chaque caractère c est remplacé par chr((c + add) mod 256)
     où add est un nombre pseudo-aléatoire dans [0, 254].
     """
+    _valider_texte(message)
     if isinstance(clef, str):
         seed = make_clef(clef)
     else:
@@ -52,6 +61,7 @@ def coder(message: str, clef: str | int) -> str:
 
 def decoder(message: str, clef: str | int) -> str:
     """Déchiffre le message (fonction DeCode de 6.rtf) : soustraction mod 256."""
+    _valider_texte(message)
     if isinstance(clef, str):
         seed = make_clef(clef)
     else:

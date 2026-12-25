@@ -15,7 +15,8 @@ capacité de calcul.
 
 `cryptage.rsa` — `generer_cles()` produit un objet `ClesRSA(p, q, phi, e, d, n)` ;
 `crypter(texte, e, n)` et `decrypter(texte, d, n)` chiffrent caractère par
-caractère (résultats séparés par `+`, comme dans le VB6).
+caractère (résultats séparés par `+`, comme dans le VB6). Chaque caractère
+doit avoir un code Unicode inférieur à `N`, sinon une `ValueError` est levée.
 
 ## Utilisation
 

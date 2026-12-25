@@ -19,7 +19,8 @@ pseudo-aléatoires.
 
 `cryptage.pseudo_aleatoire` — fonctions `make_clef(clef)`, `coder(msg, clef)`
 et `decoder(msg, clef)`. La clef (chaîne) est hachée en SHA-256 pour produire
-une graine déterministe du générateur `random.Random`.
+une graine déterministe du générateur `random.Random`. Le message doit contenir
+uniquement des caractères Latin-1 (code Unicode ≤ 255).
 
 ## Utilisation
 

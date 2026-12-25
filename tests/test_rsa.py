@@ -69,7 +69,10 @@ class TestCrypterDecrypter:
         assert rsa.crypter("", 5, 100) == ""
 
     def test_format_sortie(self):
-        chiffre = rsa.crypter("A", 3, 55)
-        # 'A' = 65, 65^3 mod 55
+        chiffre = rsa.crypter("A", 3, 101)
         assert chiffre.endswith("+")
         assert "+" in chiffre
+
+    def test_caractere_superieur_au_module_est_refuse(self):
+        with pytest.raises(ValueError, match="N"):
+            rsa.crypter("A", 3, 55)

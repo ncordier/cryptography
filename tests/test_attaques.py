@@ -34,6 +34,12 @@ class TestCasserPseudoAleatoire:
         assert attaques.casser_pseudo_aleatoire("", "A") is None
         assert attaques.casser_pseudo_aleatoire("ABC", "") is None
 
+    def test_clair_connu_plus_long_que_texte_chiffre(self):
+        chiffre = pseudo_aleatoire.coder("A", 42)
+        assert attaques.casser_pseudo_aleatoire(
+            chiffre, "AEXTRA", max_seed=100
+        ) is None
+
     def test_fonctionne_aussi_avec_une_clef_texte(self):
         # La graine dérivée de SHA-256 reste dans [1, 16777214] : la force
         # brute retrouve la graine, puis le décodage fonctionne.

@@ -3,6 +3,8 @@
 import random
 from pathlib import Path
 
+import pytest
+
 from cryptage import cli, code_mot, pseudo_aleatoire, rsa
 
 EXEMPLE_BMP = Path(__file__).resolve().parent.parent / "examples" / "colline_verdoyante.bmp"
@@ -95,3 +97,11 @@ class TestCli:
         out = capsys.readouterr().out
         assert "D = 6036445" in out
         assert "'ABC'" in out
+
+    @pytest.mark.parametrize("commande", [
+        ["factoriser", "not-a-number"],
+        ["eratosthene", "not-a-number"],
+    ])
+    def test_entier_invalide(self, commande):
+        with pytest.raises(SystemExit):
+            cli.main(commande)

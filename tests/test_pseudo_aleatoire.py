@@ -1,5 +1,7 @@
 """Tests pour le module pseudo_aleatoire (6.rtf)."""
 
+import pytest
+
 from cryptage import pseudo_aleatoire
 
 
@@ -44,3 +46,9 @@ class TestCoderDecoder:
         c1 = pseudo_aleatoire.coder(msg, "clef")
         c2 = pseudo_aleatoire.coder(msg, "clef")
         assert c1 == c2
+
+    def test_unicode_hors_latin1_est_refuse(self):
+        with pytest.raises(ValueError, match="Latin-1"):
+            pseudo_aleatoire.coder("😀", "clef")
+        with pytest.raises(ValueError, match="Latin-1"):
+            pseudo_aleatoire.decoder("😀", "clef")

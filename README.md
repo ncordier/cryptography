@@ -13,14 +13,14 @@ pip install -e .          # bibliothèque + commande `cryptage`
 pip install -e ".[dev]"   # + pytest, flake8, mypy (développement)
 ```
 
-Nécessite Python 3.15 ou supérieur. Aucune dépendance externe
+Nécessite Python 3.10 ou supérieur. Aucune dépendance externe
 (la stéganographie lit/écrit les BMP directement, sans Pillow).
 
 ## Lancement
 
 ```bash
 cryptage --help                  # liste des commandes
-python -m pytest tests/ -v       # 89 tests
+python -m pytest tests/ -v       # tests automatisés
 ```
 
 ## Les démonstrations
@@ -116,7 +116,7 @@ cryptage casser-rsa "5175199+7458805+1760677+" --e 90388981 --n 9776201
   [docs/9-attaques.md](docs/9-attaques.md).
 - **CLI au lieu de GUI** : `Cryptage.exe` était une application Windows avec
   formulaires. Le portage utilise `argparse` — plus léger, scriptable, et
-  testable en CI. Les 66 tests pytest remplacent les tests manuels.
+  testable en CI. La suite pytest remplace les tests manuels.
 - **Bornes RSA élargies par défaut** : comme expliqué dans
   [docs/6-rsa.md](docs/6-rsa.md), la contrainte `D > 10⁷` avec P, Q ∈ [3170, 9999]
   rendait la génération quasi infinie. Les constantes originales restent
@@ -170,7 +170,7 @@ cryptography/
 │   ├── steganographie.py
 │   ├── attaques.py
 │   └── cli.py
-└── tests/             ← 89 tests (pytest)
+└── tests/             ← tests automatisés (pytest)
 ```
 
 <!-- Definitions for badges -->

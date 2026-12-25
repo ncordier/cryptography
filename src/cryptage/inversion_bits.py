@@ -14,6 +14,11 @@ def coder(texte: str) -> str:
     En VB6 : car = Not(car) sur un Byte (mod 256).
     En Python : on applique ~car & 0xFF pour rester dans [0, 255].
     """
+    if any(ord(ch) > 0xFF for ch in texte):
+        raise ValueError(
+            "Le texte doit contenir uniquement des caractères Latin-1 "
+            "(code de caractère <= 255)."
+        )
     return "".join(chr((~ord(ch)) & 0xFF) for ch in texte)
 
 

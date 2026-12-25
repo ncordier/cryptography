@@ -7,7 +7,7 @@ name = "cryptage"
 version = "1.0.0"
 description = "Portage Python moderne du TPE Cryptage (Visual Basic 6, 2004)"
 readme = "README.md"
-requires-python = ">=3.15"
+requires-python = ">=3.10"
 license = "MIT"
 authors = [
     { name = "Mistral Large 4" },
@@ -24,6 +24,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.mypy]
 files = ["src"]

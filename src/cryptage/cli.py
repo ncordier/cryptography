@@ -38,7 +38,7 @@ from . import (
 
 
 def cmd_factoriser(args: argparse.Namespace) -> int:
-    n = int(args.nombre)
+    n = args.nombre
     print(f"Factorisation de {n} :")
     print(f"  {factorisation.factoriser_str(n)}")
     print(f"  Détail : {factorisation.factoriser(n)}")
@@ -80,7 +80,7 @@ def cmd_decrypter(args: argparse.Namespace) -> int:
 
 
 def cmd_eratosthene(args: argparse.Namespace) -> int:
-    limite = int(args.limite)
+    limite = args.limite
     premiers = eratosthene.crible(limite)
     print(f"{len(premiers)} nombres premiers trouvés jusqu'à {limite}.")
     print(f"Premiers : {premiers[:20]}{'…' if len(premiers) > 20 else ''}")
@@ -171,7 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="commande", required=True)
 
     p = sub.add_parser("factoriser", help="Factoriser un entier en facteurs premiers")
-    p.add_argument("nombre")
+    p.add_argument("nombre", type=int)
     p.set_defaults(func=cmd_factoriser)
 
     p = sub.add_parser("code-mot", help="Coder un texte mot par mot (César amélioré)")
@@ -197,7 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_decrypter)
 
     p = sub.add_parser("eratosthene", help="Crible d'Ératosthène jusqu'à une limite")
-    p.add_argument("limite")
+    p.add_argument("limite", type=int)
     p.add_argument("--fichier", help="Écrire les résultats dans un fichier")
     p.set_defaults(func=cmd_eratosthene)
 
@@ -254,7 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

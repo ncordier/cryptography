@@ -54,6 +54,11 @@ def coder(texte: str, rng: random.Random | None = None) -> str:
     mots = _preparer(texte)
     if not mots:
         return "ERREUR"
+    if any(len(mot) > 24 for mot in mots):
+        raise ValueError(
+            "Les mots de plus de 24 caractères ne sont pas supportés "
+            "par ce format."
+        )
 
     resultat: list[str] = []
     for mot in mots:

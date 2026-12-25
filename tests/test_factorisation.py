@@ -1,6 +1,5 @@
 """Tests pour le module factorisation (0.rtf)."""
 
-import pytest
 from cryptage import factorisation
 
 
