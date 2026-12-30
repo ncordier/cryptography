@@ -13,7 +13,7 @@ def _creer_bmp_test(chemin: str, largeur: int = 64, hauteur: int = 64) -> None:
     ligne = largeur * 3
     padding = (4 - (ligne % 4)) % 4
     stride = ligne + padding
-    taille_pixel = stride * hauteur
+    taille_pixel = stride * abs(hauteur)
     taille_fichier = 54 + taille_pixel
     data = bytearray(taille_fichier)
     # En-tête BMP
@@ -44,6 +44,14 @@ class TestSteganographie:
             steganographie.cacher(src, message, dst)
             extrait = steganographie.extraire(dst)
             assert extrait == message
+
+    def test_bmp_top_down(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "src.bmp")
+            dst = os.path.join(tmp, "dst.bmp")
+            _creer_bmp_test(src, 32, -32)
+            steganographie.cacher(src, "Image top-down", dst)
+            assert steganographie.extraire(dst) == "Image top-down"
 
     def test_message_court(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -86,3 +94,47 @@ class TestSteganographie:
             # La majorité des octets doivent être identiques (seulement 20 octets modifiés pour "A" + longueur)
             diffs = sum(1 for a, b in zip(orig, mod) if a != b)
             assert diffs <= 24  # 4 octets longueur + 1 octet message = 5 octets = 20 groupes de 2 bits
+
+    @pytest.mark.parametrize("contenu", [b"", b"BM", b"BM" + bytes(52)])
+    def test_en_tete_tronque_ou_invalide(self, contenu):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "src.bmp")
+            with open(src, "wb") as f:
+                f.write(contenu)
+            with pytest.raises(ValueError, match="BMP invalide"):
+                steganographie.extraire(src)
+
+    @pytest.mark.parametrize("largeur,hauteur", [(0, 1), (-1, 1), (1, 0)])
+    def test_dimensions_invalides(self, largeur, hauteur):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "src.bmp")
+            _creer_bmp_test(src, 1, 1)
+            with open(src, "r+b") as f:
+                f.seek(18)
+                f.write(struct.pack("<i", largeur))
+                f.seek(22)
+                f.write(struct.pack("<i", hauteur))
+            with pytest.raises(ValueError, match="dimensions"):
+                steganographie.extraire(src)
+
+    def test_offset_pixels_invalide(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "src.bmp")
+            _creer_bmp_test(src, 2, 2)
+            with open(src, "r+b") as f:
+                f.seek(10)
+                f.write(struct.pack("<I", 1000))
+            with pytest.raises(ValueError, match="décalage"):
+                steganographie.extraire(src)
+
+    def test_donnees_pixels_tronquees(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "src.bmp")
+            dst = os.path.join(tmp, "dst.bmp")
+            _creer_bmp_test(src, 2, 2)
+            with open(src, "r+b") as f:
+                f.truncate(60)
+            with pytest.raises(ValueError, match="pixels tronquées"):
+                steganographie.extraire(src)
+            with pytest.raises(ValueError, match="pixels tronquées"):
+                steganographie.cacher(src, "A", dst)

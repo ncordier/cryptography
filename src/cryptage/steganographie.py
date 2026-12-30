@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import struct
 from collections.abc import Iterator
+from itertools import islice
 
 BITS_PAR_OCTET_PIXEL = 2  # 2 LSB utilisés par octet de pixel
 GROUPES_PAR_OCTET = 4     # 8 bits / 2 = 4 groupes de 2 bits
@@ -29,6 +30,11 @@ def _lire_bmp(chemin: str) -> tuple[bytearray, int, int, int, int]:
         data = bytearray(f.read())
     if data[:2] != b"BM":
         raise ValueError("Fichier BMP invalide (marqueur 'BM' absent).")
+    if len(data) < 54:
+        raise ValueError("Fichier BMP invalide (en-tête tronqué).")
+    dib_size = struct.unpack_from("<I", data, 14)[0]
+    if dib_size < 40 or len(data) < 14 + dib_size:
+        raise ValueError("Fichier BMP invalide (en-tête DIB non supporté ou tronqué).")
     offset = struct.unpack_from("<I", data, 10)[0]
     largeur = struct.unpack_from("<i", data, 18)[0]
     hauteur = struct.unpack_from("<i", data, 22)[0]
@@ -38,9 +44,15 @@ def _lire_bmp(chemin: str) -> tuple[bytearray, int, int, int, int]:
         raise ValueError(f"Seuls les BMP 24 bits sont supportés (trouvé {bpp} bits).")
     if compression != 0:
         raise ValueError("Seuls les BMP non compressés sont supportés.")
+    if largeur <= 0 or hauteur == 0:
+        raise ValueError("Les dimensions du BMP sont invalides.")
+    if offset < 14 + dib_size or offset > len(data):
+        raise ValueError("Le décalage des pixels du BMP est invalide.")
     ligne = largeur * 3
     padding = (4 - (ligne % 4)) % 4
     stride = ligne + padding
+    if stride * abs(hauteur) > len(data) - offset:
+        raise ValueError("Fichier BMP invalide (données de pixels tronquées).")
     return data, offset, largeur, hauteur, stride
 
 
@@ -81,61 +93,48 @@ def cacher(chemin_image: str, message: str, chemin_sortie: str) -> int:
     for byte in payload:
         groupes.extend(_octet_vers_groupes2(byte))
 
-    positions = list(_iterer_positions_pixels(offset, largeur, hauteur, stride))
-    if len(groupes) > len(positions):
+    capacite = largeur * abs(hauteur) * 3
+    if len(groupes) > capacite:
         raise ValueError(
             f"Message trop long : {len(groupes)} groupes de 2 bits nécessaires, "
-            f"mais seulement {len(positions)} octets de pixels disponibles."
+            f"mais seulement {capacite} octets de pixels disponibles."
         )
 
-    for i, pos in enumerate(positions):
-        if i < len(groupes):
-            # Écrire le groupe de 2 bits dans les 2 LSB de l'octet
-            data[pos] = (data[pos] & 0xFC) | (groupes[i] & 0x03)
-        else:
-            break
+    positions = _iterer_positions_pixels(offset, largeur, hauteur, stride)
+    for pos, groupe in zip(positions, groupes):
+        data[pos] = (data[pos] & 0xFC) | (groupe & 0x03)
 
     with open(chemin_sortie, "wb") as f:
         f.write(data)
     return len(groupes)
 
 
+def _lire_groupes(data: bytearray, positions: Iterator[int], nombre: int) -> list[int]:
+    return [data[pos] & 0x03 for pos in islice(positions, nombre)]
+
+
 def extraire(chemin_image: str) -> str:
     """Extrait le message caché dans l'image BMP."""
     data, offset, largeur, hauteur, stride = _lire_bmp(chemin_image)
     positions = _iterer_positions_pixels(offset, largeur, hauteur, stride)
-
-    # Lire les 16 premiers groupes de 2 bits → longueur (4 octets × 4 groupes)
-    groupes: list[int] = []
-    for pos in positions:
-        groupes.append(data[pos] & 0x03)
-        if len(groupes) >= 16:
-            break
+    groupes = _lire_groupes(data, positions, 16)
     if len(groupes) < 16:
         return ""
 
-    # 4 octets = 16 groupes de 2 bits, en little-endian (struct.pack "<I")
     longueur = 0
-    for i in range(0, 16, 4):
-        longueur |= _groupes2_vers_octet(groupes[i:i + 4]) << (8 * (i // 4))
+    for i in range(0, 16, GROUPES_PAR_OCTET):
+        longueur |= _groupes2_vers_octet(groupes[i:i + GROUPES_PAR_OCTET]) << (8 * (i // 4))
 
     if longueur == 0 or longueur > 100_000_000:
         return ""
 
-    # Lire le message : longueur octets = longueur * 4 groupes de 2 bits
-    total_groupes = 16 + longueur * GROUPES_PAR_OCTET
-    for pos in positions:
-        if len(groupes) >= total_groupes:
-            break
-        groupes.append(data[pos] & 0x03)
-
-    if len(groupes) < total_groupes:
+    nombre_groupes = longueur * GROUPES_PAR_OCTET
+    msg_groupes = _lire_groupes(data, positions, nombre_groupes)
+    if len(msg_groupes) < nombre_groupes:
         return ""
 
-    msg_groupes = groupes[16:]
-    octets = []
-    for i in range(0, len(msg_groupes), 4):
-        if i + 3 < len(msg_groupes):
-            octets.append(_groupes2_vers_octet(msg_groupes[i:i + 4]))
-
+    octets = [
+        _groupes2_vers_octet(msg_groupes[i:i + GROUPES_PAR_OCTET])
+        for i in range(0, len(msg_groupes), GROUPES_PAR_OCTET)
+    ]
     return bytes(octets).decode("utf-8", errors="replace")

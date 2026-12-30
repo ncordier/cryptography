@@ -24,7 +24,9 @@ ou compressée dans un autre format, les informations sont perdues.
 `cryptage.steganographie` — `cacher(image.bmp, message, sortie.bmp)` et
 `extraire(image.bmp)`. Format : 4 octets de longueur (little-endian) puis le
 message UTF-8, chaque octet découpé en 4 groupes de 2 bits stockés dans les
-2 LSB d'octets de pixels consécutifs.
+2 LSB d'octets de pixels consécutifs. Les en-têtes, dimensions et données de
+pixels sont validés : un BMP tronqué ou incohérent lève une `ValueError` plutôt
+que de provoquer une erreur de bas niveau.
 
 ## Utilisation
 
