@@ -17,6 +17,7 @@ from . import (
     code_mot,
     eratosthene,
     factorisation,
+    grands_nombres,
     inversion_bits,
     pseudo_aleatoire,
     rsa,
@@ -26,6 +27,7 @@ from . import (
 __all__ = [
     "factorisation",
     "code_mot",
+    "grands_nombres",
     "inversion_bits",
     "pseudo_aleatoire",
     "eratosthene",

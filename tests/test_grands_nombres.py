@@ -1,9 +1,14 @@
 """Tests pour le module grands_nombres (12.rtf)."""
 
+import cryptage
 from cryptage import grands_nombres
 
 
 class TestGrandsNombres:
+    def test_module_expose_par_le_package(self):
+        assert cryptage.grands_nombres is grands_nombres
+        assert "grands_nombres" in cryptage.__all__
+
     def test_addition(self):
         a = int("9" * 100)
         b = int("1" * 100)
